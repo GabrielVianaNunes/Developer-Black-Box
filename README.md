@@ -36,7 +36,7 @@ captures passwords, typed text, page content, window titles, URLs, file paths or
 
   ![System health tab with example data](assets/readme-images/health.png)
 
-- **Dashboard:** overview, activity with filters, processes, incidents (timeline, notes, export),
+- **Dashboard:** overview, activity with filters, processes, incidents (timeline, notes, export, [open an export](#open-an-export-read-only)),
   privacy, storage and integrity verification.
 - **Rules in effect at a glance:** the Overview lists the protected applications and each exclusion rule, with how many times
   each rule left something out (only a number, kept in memory). Protected pauses everything; an exclusion leaves out just that program.
@@ -309,6 +309,18 @@ error on purpose. Argon2id costs read from a file are limited (at most 256 MiB, 
 spend gigabytes. The password is used as typed (UTF-8, no Unicode normalization), so the same password typed on a keyboard that composes
 characters differently may not open the file.
 
+#### Open an export (read only)
+
+In the **Incidents** tab, **Open export** shows a file someone sent you: the incident, its timeline and the machine health around it. It opens
+`developer-blackbox-export/1`, `/2` and the password-protected format (the password is asked when opening). The screen says the data is from
+**another machine** and has no way to export, annotate or copy a summary of it. The file is treated as **hostile input**: it is chosen only in the
+Windows file chooser (the interface never sends or receives a path), the plain JSON is limited to 64 MiB (about twice that for a protected file),
+16 levels of nesting and 100,000 rows per section, and the content is rebuilt field by field against closed sets. Unknown fields (notes included)
+are ignored, a row with a value outside the format is not shown and only counted, and an incident summary that is not a known code with numbers
+is left blank. Executable names are the only free names, held to the same rules as when recording. Nothing from the file is written to the
+database, the journal or the settings; closing the view or leaving the tab discards it (for a protected file, only the still-encrypted bytes
+wait in memory for the password; memory clearing is best effort). The checks do **not** prove who made the file or that it was not edited.
+
 ## Limitations
 
 - A power loss or a Windows crash can lose the last events still in the disk cache (a crash of the app
@@ -392,7 +404,7 @@ de comando.
   ![Aba Saúde do sistema com dados de exemplo](assets/readme-images/health-pt.png)
 
 - **Painel:** visão geral, atividade com filtros, processos, incidentes (linha do tempo, anotações,
-  exportação), privacidade, armazenamento e verificação de integridade.
+  exportação, [abrir uma exportação](#abrir-uma-exportação-somente-leitura)), privacidade, armazenamento e verificação de integridade.
 - **Regras em vigor num relance:** a Visão Geral lista os aplicativos protegidos e cada regra de exclusão, com quantas vezes
   cada uma deixou algo de fora (só um número, guardado na memória). Protegido pausa tudo; exclusão deixa de fora só aquele programa.
 - **Regras de exclusão por tipo de evento:** deixe um programa totalmente de fora ou escolha o que ainda é
@@ -671,6 +683,19 @@ nas configurações), então senha esquecida significa que ninguém abre o arqui
 propósito. Os custos do Argon2id lidos de um arquivo são limitados (no máximo 256 MiB, 10 passadas, 4 faixas) para um arquivo hostil não fazer
 quem o lê gastar gigabytes. A senha é usada como digitada (UTF-8, sem normalização Unicode), então a mesma senha digitada num teclado que compõe
 caracteres de outro jeito pode não abrir o arquivo.
+
+#### Abrir uma exportação (somente leitura)
+
+Na aba **Incidentes**, **Abrir exportação** mostra um arquivo que alguém enviou: o incidente, a linha do tempo e a saúde da máquina em volta.
+Abre `developer-blackbox-export/1`, `/2` e o formato protegido por senha (a senha é pedida na abertura). A tela avisa que os dados são de
+**outra máquina** e não tem como exportar, anotar nem copiar um resumo deles. O arquivo é tratado como **entrada hostil**: só é escolhido no
+seletor de arquivos do Windows (a interface nunca envia nem recebe um caminho), o JSON em claro tem limite de 64 MiB (cerca do dobro se for
+protegido), 16 níveis de profundidade e 100.000 linhas por seção, e o conteúdo é reconstruído campo a campo contra conjuntos fechados. Campos
+desconhecidos (inclusive anotações) são ignorados, uma linha com valor fora do formato não é mostrada e só é contada, e um resumo de incidente
+que não seja um código conhecido com números fica em branco. Os nomes de executáveis são os únicos nomes livres, sujeitos às mesmas regras da
+gravação. Nada do arquivo é gravado no banco, no journal ou nas configurações; fechar a visão ou sair da aba descarta tudo (de um arquivo
+protegido, só os bytes ainda cifrados esperam a senha na memória; apagar da memória é melhor esforço). As conferências **não** provam quem fez o
+arquivo nem que ele não foi editado.
 
 ## Limitações
 

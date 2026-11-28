@@ -79,7 +79,7 @@ pub async fn pick_executable(app: AppHandle, title: String, filter_label: String
                 use windows::Win32::System::Com::{CoInitializeEx, CoUninitialize, COINIT_APARTMENTTHREADED};
                 // SAFETY: inicializa e desfaz o COM neste mesmo thread, em volta do diálogo.
                 let com_ok = unsafe { CoInitializeEx(None, COINIT_APARTMENTTHREADED) }.is_ok();
-                let result = open_dialog(hwnd, &title, &filter_label);
+                let result = open_dialog(hwnd, &title, &filter_label, "*.exe");
                 if com_ok {
                     unsafe { CoUninitialize() };
                 }
@@ -97,7 +97,8 @@ pub async fn pick_executable(app: AppHandle, title: String, filter_label: String
     }
 }
 
-fn open_dialog(owner: Option<isize>, title: &str, filter_label: &str) -> Result<Option<String>, String> {
+/// `pattern` é sempre uma constante do app (ex. `*.exe`), nunca vem da interface.
+pub(crate) fn open_dialog(owner: Option<isize>, title: &str, filter_label: &str, pattern: &'static str) -> Result<Option<String>, String> {
     use windows::core::PCWSTR;
     use windows::Win32::Foundation::HWND;
     use windows::Win32::UI::Controls::Dialogs::{
@@ -107,10 +108,10 @@ fn open_dialog(owner: Option<isize>, title: &str, filter_label: &str) -> Result<
     // Só texto simples nos rótulos (eles vêm da interface): sem caracteres de controle e com tamanho limitado.
     let clean = |s: &str| s.chars().filter(|c| !c.is_control()).take(80).collect::<String>();
     let title_w: Vec<u16> = clean(title).encode_utf16().chain(std::iter::once(0)).collect();
-    // Filtro: "rótulo\0*.exe\0\0".
+    // Filtro: "rótulo\0padrão\0\0".
     let mut filter_w: Vec<u16> = clean(filter_label).encode_utf16().collect();
     filter_w.push(0);
-    filter_w.extend("*.exe".encode_utf16());
+    filter_w.extend(pattern.encode_utf16());
     filter_w.extend([0, 0]);
 
     let mut file = [0u16; 1024];

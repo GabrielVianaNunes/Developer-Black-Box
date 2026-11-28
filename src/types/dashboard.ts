@@ -152,6 +152,28 @@ export interface Settings {
   notifyIncidents: boolean;
 }
 
+/** Uma exportação de outra máquina, já reconferida pelo backend contra o esquema fechado. */
+export interface ImportedExport {
+  version: number;
+  exportedAtUtcMs: number;
+  incident: {
+    kind: string;
+    severity: string;
+    state: string;
+    capture: string;
+    createdUtcMs: number;
+    exeName: string | null;
+    summary: string;
+  };
+  events: TimelineRow[];
+  droppedByExporter: number;
+  truncated: boolean;
+  health: { events: TimelineRow[]; droppedByExporter: number; truncated: boolean } | null;
+  ignoredRows: number;
+}
+
+export type OpenedExport = { status: "opened"; doc: ImportedExport } | { status: "password" };
+
 export interface ExportResult {
   path: string;
   events: number;

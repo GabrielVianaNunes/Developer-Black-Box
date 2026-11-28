@@ -19,7 +19,9 @@ test("the app always derives the key with the production costs, and the weak tes
   const fn = cmd.slice(cmd.indexOf("pub fn export_incident_protected"), cmd.indexOf("pub fn capture_incident"));
   assert.ok(fn.includes("KdfParams::PRODUCTION") && !fn.includes("FAST_FOR_TESTS"), "the command uses the production costs");
   for (const f of [...rustFiles("crates"), ...rustFiles("src-tauri/src")].filter((f) => !f.endsWith("protect.rs"))) {
-    assert.ok(!read(f).includes("FAST_FOR_TESTS"), `${f} must not use the test-only costs`);
+    // Só o bloco de testes no FIM do arquivo (`mod tests` sob `cfg(test)`) pode usá-los.
+    const production = read(f).split("#[cfg(test)]\nmod tests {")[0];
+    assert.ok(!production.includes("FAST_FOR_TESTS"), `${f} must not use the test-only costs`);
   }
   const protect = read("crates/bb-query/src/protect.rs");
   const productionPart = protect.slice(0, protect.indexOf("#[cfg(test)]"));

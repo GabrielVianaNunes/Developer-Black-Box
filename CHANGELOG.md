@@ -7,6 +7,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ## [Unreleased]
 
 ### Added
+- Open an export (#110): in the Incidents tab, **Open export** shows a file made on another machine (`developer-blackbox-export/1`, `/2` or
+  password protected), read only. The file is untrusted input: size, depth and row limits, content rebuilt field by field against closed
+  sets, chosen only in the Windows file chooser, nothing from it saved, discarded when closed.
 - Linux research, phase 1 (#126, nothing is user-visible yet): a process source for Linux that reads `/proc` without privileges and delivers
   the same fields as the Windows collector (instance key, executable name, parent, CPU time, memory). It reads only `stat` and `statm`
   of each process and the `exe` link, plus `stat` and `meminfo` of the system, never `cmdline`, `environ`, `cwd`, `fd` or `maps`. The name

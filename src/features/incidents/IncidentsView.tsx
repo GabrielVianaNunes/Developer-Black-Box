@@ -1,17 +1,21 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { usePolling } from "../../app/hooks";
 import { useI18n } from "../../i18n";
 import {
   addIncidentNote,
   captureIncident,
+  closeExportFile,
   deleteIncident,
   exportIncident,
   exportIncidentProtected,
   getBugReportSummary,
   getIncident,
   listIncidents,
+  openExportFile,
   setIncidentState,
 } from "../../services/backend";
+import type { OpenedExport } from "../../types/dashboard";
+import { ExportViewer } from "./ExportViewer";
 
 const STATES = ["new", "investigating", "resolved", "dismissed"];
 /** Mesmo mínimo do backend (que recusa de novo): só evita um clique inútil. */
@@ -22,6 +26,29 @@ export function IncidentsView() {
   const list = usePolling(listIncidents, 3000);
   const [selected, setSelected] = useState<number | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
+  const [opened, setOpened] = useState<OpenedExport | null>(null);
+  const [picking, setPicking] = useState(false);
+
+  // Sair da aba também descarta o que o backend guarda de um arquivo protegido.
+  useEffect(() => () => void closeExportFile().catch(() => {}), []);
+
+  async function openFile() {
+    setMsg(null);
+    setPicking(true);
+    try {
+      // Só os rótulos do seletor vão ao backend; o caminho nunca passa pela interface.
+      setOpened(await openExportFile(t("viewer.pickerTitle"), t("viewer.pickerFilter")));
+    } catch (e) {
+      setMsg(errorText(e));
+    } finally {
+      setPicking(false);
+    }
+  }
+
+  function closeViewer() {
+    setOpened(null);
+    void closeExportFile().catch(() => {});
+  }
 
   async function capture() {
     setMsg(null);
@@ -34,11 +61,16 @@ export function IncidentsView() {
     }
   }
 
+  if (opened) return <ExportViewer opened={opened} onClose={closeViewer} />;
+
   return (
     <section aria-label={t("nav.incidents")}>
       <div className="row-between">
         <p className="muted">{t("incidents.intro")}</p>
-        <button className="primary" onClick={capture}>{t("incidents.captureNow")}</button>
+        <div className="actions">
+          <button disabled={picking} onClick={openFile}>{t("viewer.open")}</button>
+          <button className="primary" onClick={capture}>{t("incidents.captureNow")}</button>
+        </div>
       </div>
       {msg && <p className="notice">{msg}</p>}
       {list.error && <p className="notice">{errorText(list.error)}</p>}

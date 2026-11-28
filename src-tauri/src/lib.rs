@@ -30,6 +30,7 @@ mod commands;
 mod guide;
 mod icons;
 mod updates;
+mod viewer;
 
 /// Chave da configuração salva com o idioma escolhido (guardada cifrada, como as demais).
 pub const LANGUAGE_SETTING: &str = "language";
@@ -411,6 +412,7 @@ pub fn run() {
         .plugin(tauri_plugin_notification::init())
         .manage(rt.clone())
         .manage(Arc::new(updates::Updates::default()))
+        .manage(viewer::Pending::default())
         .invoke_handler(tauri::generate_handler![
             get_status,
             pause_recording,
@@ -429,6 +431,9 @@ pub fn run() {
             commands::export_incident,
             commands::export_incident_protected,
             commands::get_bug_report_summary,
+            viewer::open_export_file,
+            viewer::unlock_export_file,
+            viewer::close_export_file,
             commands::get_app_version,
             guide::get_guide_state,
             guide::mark_news_seen,

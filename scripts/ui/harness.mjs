@@ -74,6 +74,8 @@ export async function openApp(browser, baseUrl, opts = {}) {
     tourSeen: opts.tourSeen ?? true,
     settings: { ...defaultSettings(), ...(opts.settings ?? {}) },
     health: opts.health ?? defaultHealth(),
+    openExport: opts.openExport ?? null,
+    imported: opts.imported ?? null,
     incident: {
       id: 7,
       kind: "blue_screen",
@@ -127,6 +129,12 @@ export async function openApp(browser, baseUrl, opts = {}) {
       list_app_candidates: () => [],
       list_incidents: () => [s.incident],
       get_incident: () => ({ incident: s.incident, notes: [], segments: [], timeline: [] }),
+      open_export_file: () => s.openExport ?? null,
+      unlock_export_file: (a) => {
+        if (a.password !== "synthetic password") throw "import.password";
+        return s.imported;
+      },
+      close_export_file: () => null,
       export_incident_protected: () => ({ path: "synthetic/incident.protected.json", events: 3, dropped: 1 }),
     };
     window.__TAURI_INTERNALS__ = {

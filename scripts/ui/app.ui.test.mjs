@@ -223,3 +223,70 @@ describe("incidents tab: export with a password", () => {
     await app.close();
   });
 });
+
+describe("opened export", () => {
+  const row = (i) => ({ seq: 1, offsetMs: i, tsUtcMs: 1_000_000_000_000 + i, kind: "AppHang", pid: null, exeName: "example-app.exe", detail: { code: "appHang" } });
+  const doc = (n) => ({
+    version: 2,
+    exportedAtUtcMs: 1_000_000_000_000,
+    incident: { kind: "manual", severity: "info", state: "new", capture: "preserved", createdUtcMs: 1_000_000_000_000, exeName: null, summary: "manual" },
+    events: Array.from({ length: n }, (_, i) => row(i)),
+    droppedByExporter: 0,
+    truncated: false,
+    health: null,
+    ignoredRows: 2,
+  });
+  const incidents = async (opts) => {
+    const app = await openApp(browser, url, opts);
+    await app.page.getByRole("button", { name: en["nav.incidents"], exact: true }).click();
+    return app;
+  };
+  const button = (app, key) => app.page.getByRole("button", { name: t(key), exact: true });
+
+  ui("it is shown read only, in chunks, and closing tells the backend to forget it", async () => {
+    const app = await incidents({ openExport: { status: "opened", doc: doc(501) } });
+    await button(app, "viewer.open").click();
+    await app.page.getByText(t("viewer.foreign")).waitFor();
+    assert.ok(await app.page.getByText(t("viewer.ignored", { n: 2 })).isVisible());
+    assert.ok(await app.page.getByText(t("viewer.healthMissing")).isVisible());
+    assert.equal(await app.page.locator("tbody tr").count(), 500);
+    await app.page.getByRole("button", { name: t("viewer.more", { shown: 500, total: 501 }) }).click();
+    assert.equal(await app.page.locator("tbody tr").count(), 501);
+    for (const k of ["incidents.exportButton", "incidents.exportProtectedButton", "incidents.summaryButton", "incidents.add", "incidents.delete"]) {
+      assert.equal(await button(app, k).count(), 0, k);
+    }
+    const [open] = await used(app, "open_export_file");
+    assert.deepEqual(Object.keys(open.args).sort(), ["filterLabel", "title"], "no path goes to the backend");
+    const before = (await used(app, "close_export_file")).length;
+    await button(app, "viewer.close").click();
+    await button(app, "viewer.open").waitFor();
+    assert.equal((await used(app, "close_export_file")).length, before + 1);
+    assert.equal(await app.page.getByText(t("viewer.foreign")).count(), 0);
+    await app.close();
+  });
+
+  ui("a protected file asks for the password, clears the field and allows another try", async () => {
+    const app = await incidents({ openExport: { status: "password" }, imported: doc(1) });
+    await button(app, "viewer.open").click();
+    const field = app.page.getByLabel(t("incidents.password"));
+    await field.fill("wrong password");
+    await button(app, "viewer.unlock").click();
+    await app.page.getByText(t("error.import.password")).waitFor();
+    assert.equal(await field.inputValue(), "");
+    await field.fill("synthetic password");
+    await field.press("Enter");
+    await app.page.locator("tbody tr").first().waitFor();
+    assert.equal(await app.page.locator('input[type="password"]').count(), 0);
+    await app.close();
+  });
+
+  ui("cancelling the file chooser changes nothing, and leaving the tab discards the file", async () => {
+    const app = await incidents({});
+    await button(app, "viewer.open").click();
+    assert.equal(await app.page.getByText(t("viewer.foreign")).count(), 0);
+    const before = (await used(app, "close_export_file")).length;
+    await app.page.getByRole("button", { name: en["nav.overview"], exact: true }).click();
+    await app.page.waitForFunction((n) => window.__calls.filter((c) => c.cmd === "close_export_file").length > n, before);
+    await app.close();
+  });
+});
