@@ -2,7 +2,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import type { Status } from "../types/status";
 import type { UpdateState } from "../types/update";
-import type {
+import type { ImportedExport, OpenedExport,
   ActivityFilter,
   ActivityRow,
   AppCandidate,
@@ -61,6 +61,11 @@ export const exportIncidentProtected = (id: number, password: string) =>
   invoke<ExportResult>("export_incident_protected", { id, password });
 
 // Privacidade e armazenamento
+export const openExportFile = (title: string, filterLabel: string) =>
+  invoke<OpenedExport | null>("open_export_file", { title, filterLabel });
+export const unlockExportFile = (password: string) => invoke<ImportedExport>("unlock_export_file", { password });
+export const closeExportFile = () => invoke<void>("close_export_file");
+
 export const getSettings = () => invoke<Settings>("get_settings");
 export const setSettings = (settings: Settings) => invoke<Settings>("set_settings", { settings });
 export const getConfigHistory = () => invoke<ConfigChange[]>("get_config_history");

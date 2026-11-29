@@ -34,6 +34,10 @@ export const RELEASES: Release[] = [
       { id: "incidents", title: "guide.news.summary.title", body: ["guide.news.summary.b1", "guide.news.summary.b2"] },
     ],
   },
+  {
+    version: "0.7.0",
+    steps: [{ id: "incidents", title: "guide.news.viewer.title", body: ["guide.news.viewer.b1"] }],
+  },
 ];
 
 /** Só a parte numérica: "0.3.0-rc.1" conta como 0.3.0. Texto que não é versão vira null. */
