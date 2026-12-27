@@ -53,7 +53,7 @@ test("added lines are read from a diff and files that talk about the rules are s
 });
 
 test("the pre-commit check blocks a staged database, a secret and personal data, and lets clean changes through", () => {
-  const diff = ["+++ b/src/a.rs", "+let p = \"C:\\\\Users\\\\maria\\\\a\";", '+const password = "hunter2hunter2";'].join("\n");
+  const diff = ["+++ b/src/a.rs", "+let p = \"C:\\\\Users\\\\maria\\\\a\";", '+const password = "hunter2hunter2";'].join("\n"); // synthetic test values
   const bad = checkStaged({ names: ["meta.db", "src/a.rs"], diff, terms: [] });
   assert.deepEqual([...new Set(bad.map((b) => b.rule))].sort(), ["database", "secret-assignment", "user-folder"]);
   assert.deepEqual(checkStaged({ names: ["src/a.rs"], diff: "+++ b/src/a.rs\n+let x = 1;", terms: [] }), []);
