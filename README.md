@@ -331,8 +331,11 @@ wait in memory for the password; memory clearing is best effort). The checks do 
 - The system health data does not include what needs administrator rights (disk SMART/NVMe, TPM, the WHEA Operational channel, per-core
   temperature, fans, voltages, battery wear); see [System health](#system-health). Only some of its Windows event IDs have been seen on a real
   machine; see [System health](#system-health).
-- Metadata such as the number of incidents and their times sit in the database unencrypted (only app
-  names, notes and settings are encrypted).
+- The database file still shows **how many** incidents, notes and configuration changes exist (and which
+  incident each note belongs to), because each one is a row. What describes them (type, severity, times,
+  state, summary, app name, note text and time, and what changed in the settings) is encrypted. The first
+  time you open the app after updating, the existing database is converted once (with a safety copy that is
+  deleted after the check); see the changelog.
 - Sensitive-context detection is per foreground application, not per password field.
 - ETW is not implemented (the Windows Application log and process snapshots cover crashes, hangs and
   resources).
@@ -707,8 +710,11 @@ arquivo nem que ele não foi editado.
 - Os dados de saúde do sistema não incluem o que exige administrador (SMART/NVMe do disco, TPM, o canal WHEA Operational, temperatura por núcleo,
   ventoinhas, tensões, desgaste da bateria); veja [Saúde do sistema](#saúde-do-sistema). Só alguns dos IDs de eventos do Windows foram vistos numa
   máquina real; veja [Saúde do sistema](#saúde-do-sistema).
-- Metadados como o número de incidentes e horários ficam no banco sem cifra (só nomes de app,
-  anotações e configurações são cifrados).
+- O arquivo do banco ainda mostra **quantos** incidentes, anotações e mudanças de configuração existem (e a
+  qual incidente cada anotação pertence), porque cada um é uma linha. O que os descreve (tipo, gravidade,
+  horários, estado, resumo, nome do app, texto e horário da anotação e o que mudou nas configurações) é
+  cifrado. Na primeira abertura depois de atualizar, o banco existente é convertido uma vez (com uma cópia
+  de segurança que é apagada depois da conferência); veja o changelog.
 - A detecção de contexto sensível é por aplicativo em primeiro plano, não por campo de senha.
 - ETW não foi implementado (o log Application do Windows e os snapshots de processo cobrem falhas,
   travamentos e recursos).
