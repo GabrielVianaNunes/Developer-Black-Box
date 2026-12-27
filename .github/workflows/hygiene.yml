@@ -1,0 +1,32 @@
+name: Repository hygiene
+
+# Procura arquivos sensíveis, segredos e dados pessoais no código e em TODO o histórico. Roda a cada push na
+# develop e na main e uma vez por semana. O repositório é público: se algo assim entrar, o aviso vem aqui.
+# Não depende de instalar pacotes (os verificadores só usam o Node) e não é exigido pelas branches protegidas;
+# o que bloqueia o merge continua sendo o "Tests" (que também roda `npm run check:repo`).
+
+on:
+  push:
+    branches: [develop, main]
+  schedule:
+    - cron: "0 9 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  history:
+    name: Sensitive data (tree and history)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Tracked files and fixtures
+        run: npm run check:repo
+      - name: Whole history
+        run: npm run check:history
