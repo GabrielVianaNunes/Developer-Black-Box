@@ -55,6 +55,12 @@ logs/
 screenshots/
 Screenshot*
 
+# Exportações, relatórios e capturas que a pessoa salva (têm dados reais da máquina dela)
+developer-blackbox-export*
+*.evtx
+*.har
+*.hprof
+
 # Backups e temporários
 *.bak
 *.backup
@@ -67,6 +73,18 @@ Screenshot*
 backups/
 tmp/
 temp/
+
+# Credenciais de ferramentas
+.npmrc
+.git-credentials
+.netrc
+.aws/
+.ssh/
+*.kdbx
+*.ppk
+
+# Termos pessoais que o verificador procura (o arquivo existe só na máquina de quem o criou)
+personal-terms.local.txt
 
 # Configuração local
 config.local.*
