@@ -18,6 +18,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   changes the instance keys. The text parsing is portable and tested with synthetic fixtures on every system; a new **Linux core** CI job
   also tests it against the real `/proc`. The app for Linux is not available: this only prepares the core (see the research in #112).
 
+### Security
+- Incident metadata is now encrypted in the database (#111). Before, the type, severity, times, state, summary, segments of every incident,
+  the time of each note and the time and key of each configuration change sat in the database file in the clear. Each incident, note and
+  configuration change is now one encrypted row, bound to its own id, with the same key (protected by the Windows account), so a row cannot
+  be copied to another row or table. What stays visible in the file is how many rows exist and which incident each note belongs to. Lists
+  are sorted in memory (1,000 incidents list in about 30 ms on a debug build). **The first time you open the app after updating, the existing
+  database is converted once**: a safety copy is made, everything is written in one transaction, read back, decrypted and compared with the
+  original, and only then replaced; if anything fails the old database stays as it was and the safety copy is kept. After a good conversion the
+  safety copy (which has the old data in the clear) is overwritten and deleted.
+
 ### Changed
 - The release procedure (`RELEASING.md`) now includes updating the bilingual GitHub wiki, and `node scripts/wiki-check.mjs <wiki-folder>
   [version]` checks it: the version on both home pages, a link to the other language on every page, no broken internal links, no dashes,
